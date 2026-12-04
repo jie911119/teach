@@ -43,7 +43,7 @@ html, body {
 
 body.shared-viewer button,
 body.shared-viewer [onclick] {
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 /* ===== Ruby / Zhuyin (Taiwan standard right-side bopomofo) ===== */
