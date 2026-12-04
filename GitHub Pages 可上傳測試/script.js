@@ -1267,7 +1267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Keyboard navigation
   document.addEventListener('keydown', (e) => {
-    if (isSharedViewer) return;
+
     const activeSlide = document.querySelectorAll('.slide')[state.current];
     if (e.key === 'Enter' && activeSlide?.querySelector('.frog-unsaid-text')) {
       e.preventDefault();
