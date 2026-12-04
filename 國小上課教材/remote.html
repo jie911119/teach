@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>📱 簡報投影遙控器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d141b;
+      --card-bg: rgba(25, 38, 50, 0.85);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --gold: #f0c040;
+      --gold-dim: #b89230;
+      --green: #4caf50;
+      --red: #f44336;
+      --blue: #42a5f5;
+      --text: #f0f4f8;
+      --text-muted: #8ba2b5;
+      --btn-active: rgba(240, 192, 64, 0.25);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 50% 10%, #172a3a 0%, #0d141b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+      overflow-x: hidden;
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Header */
+    header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      background: rgba(13, 20, 27, 0.95);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(76, 175, 80, 0.15);
+      color: var(--green);
+      font-weight: 600;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+      transition: all 0.3s;
+    }
+    .status-badge.disconnected {
+      background: rgba(244, 67, 54, 0.15);
+      color: var(--red);
+      border-color: rgba(244, 67, 54, 0.3);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Slide Info Card */
+    .slide-info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slide-num-box {
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-num-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .slide-num-value {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .slide-nav-pills {
+      display: flex;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* Compact Navigation Area */
+    .nav-compact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nav-compact-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: all 0.12s ease;
+      touch-action: manipulation;
+    }
+    .nav-compact-btn.prev {
+      background: linear-gradient(145deg, #182531 0%, #111a22 100%);
+    }
+    .nav-compact-btn.next {
+      background: linear-gradient(145deg, #22384a 0%, #162430 100%);
+      border-color: rgba(240, 192, 64, 0.45);
+      color: var(--gold);
+    }
+    .nav-compact-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.2);
+    }
+    .nav-compact-btn.next:active {
+      background: var(--gold);
+      color: #000;
+    }
+    .nav-compact-btn .btn-arrow {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+
+    /* Unified Interactive Button */
+    .mega-act-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(240, 192, 64, 0.2) 0%, rgba(92, 224, 216, 0.15) 100%);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      transition: all 0.12s ease;
+      touch-action: manipulation;
+    }
+    .mega-act-btn:active {
+      transform: scale(0.97);
+      background: var(--gold);
+      color: #000;
+    }
+    .mega-act-btn:active .mega-act-icon,
+    .mega-act-btn:active .mega-act-title,
+    .mega-act-btn:active .mega-act-sub {
+      color: #000;
+    }
+    .mega-act-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    .mega-act-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .mega-act-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .mega-act-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* 4 Options Grid */
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .opt-btn {
+      position: relative;
+      min-height: 76px;
+      padding: 10px 8px 10px 38px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s;
+      touch-action: manipulation;
+    }
+    .opt-btn:active {
+      transform: scale(0.94);
+      filter: brightness(1.3);
+    }
+    .opt-btn.opt-a { border-color: rgba(200, 117, 51, 0.7); }
+    .opt-btn.opt-a:active { background: #c87533; color: #fff; }
+    .opt-btn.opt-b { border-color: rgba(76, 175, 80, 0.7); }
+    .opt-btn.opt-b:active { background: #4caf50; color: #fff; }
+    .opt-btn.opt-c { border-color: rgba(126, 87, 194, 0.7); }
+    .opt-btn.opt-c:active { background: #7e57c2; color: #fff; }
+    .opt-btn.opt-d { border-color: rgba(66, 165, 245, 0.7); }
+    .opt-btn.opt-d:active { background: #42a5f5; color: #fff; }
+
+    .opt-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .opt-a .opt-badge { color: #c87533; }
+    .opt-b .opt-badge { color: #4caf50; }
+    .opt-c .opt-badge { color: #b388ff; }
+    .opt-d .opt-badge { color: #42a5f5; }
+    .opt-btn:active .opt-badge { color: #fff; }
+
+    .opt-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .question-context {
+      padding: 12px 14px;
+      border: 1px solid rgba(240, 192, 64, 0.35);
+      border-radius: 14px;
+      background: rgba(240, 192, 64, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      line-height: 1.5;
+    }
+    .question-context[hidden] {
+      display: none;
+    }
+    .question-context-title {
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .question-context-prompt {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .question-context-details {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+    .animal-choice-grid[hidden],
+    .animal-assignment-status[hidden] {
+      display: none;
+    }
+    .animal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .animal-choice-btn {
+      min-height: 74px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .animal-choice-btn img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .animal-choice-btn.selected {
+      border: 2px solid var(--gold);
+      background: var(--btn-active);
+      color: var(--gold);
+    }
+    .animal-assignment-status {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .opt-btn:active .opt-label {
+      color: #fff;
+    }
+
+
+    /* Virtual Laser Pointer Trackpad */
+    .laser-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .laser-trackpad {
+      height: 140px;
+      background: radial-gradient(circle at center, rgba(244, 67, 54, 0.08) 0%, rgba(0, 0, 0, 0.4) 100%);
+      border: 2px dashed rgba(244, 67, 54, 0.35);
+      border-radius: 14px;
+      position: relative;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-muted);
+      cursor: crosshair;
+      overflow: hidden;
+    }
+    .laser-trackpad.active {
+      border-style: solid;
+      border-color: #ff3333;
+      background: radial-gradient(circle at center, rgba(244, 67, 54, 0.2) 0%, rgba(0, 0, 0, 0.6) 100%);
+    }
+    .laser-thumb-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ff3333;
+      box-shadow: 0 0 16px #ff3333, inset 0 0 4px #fff;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+    .laser-trackpad.active .laser-thumb-dot {
+      display: block;
+    }
+    .laser-hint {
+      font-size: 0.85rem;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #ff7777;
+    }
+    .laser-subhint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Quick Scoreboard Card */
+    .score-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .score-row:last-child {
+      border-bottom: none;
+    }
+    .score-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .score-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-badge {
+      min-width: 44px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 2px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .score-adj-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-adj-btn:active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    /* Jump Selector */
+    .jump-select-wrap {
+      margin-top: 6px;
+      display: flex;
+      gap: 8px;
+    }
+    .jump-select {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 20px);
+      left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: rgba(20, 20, 20, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🐾</span>
+      <span>簡報投影遙控器</span>
+    </div>
+    <div class="status-badge" id="status-badge">
+      <span class="status-dot"></span>
+      <span id="status-text">連線中...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Slide Status -->
+    <div class="slide-info-card">
+      <div class="slide-num-box">
+        <span class="slide-num-label">目前頁數</span>
+        <span class="slide-num-value" id="slide-num">1 / 48</span>
+      </div>
+      <div class="slide-nav-pills">
+        <button class="pill-btn" onclick="sendCommand('first')" title="回到封面">⏮ 首頁</button>
+        <button class="pill-btn" onclick="sendCommand('toggleSound')" title="靜音/音效">🔊 音效</button>
+      </div>
+    </div>
+
+    <!-- Compact Navigation Buttons -->
+    <div class="nav-compact-grid">
+      <button class="nav-compact-btn prev" id="btn-prev" onclick="handleNav('prev')">
+        <span class="btn-arrow">❮</span>
+        <span>上一頁</span>
+      </button>
+      <button class="nav-compact-btn next" id="btn-next" onclick="handleNav('next')">
+        <span>下一頁</span>
+        <span class="btn-arrow">❯</span>
+      </button>
+    </div>
+
+
+    <!-- Single Unified Interactive Button -->
+    <div class="section-title">⚡ 互動鍵</div>
+    <button class="mega-act-btn" onclick="handleInteract()">
+      <span class="mega-act-icon">✨</span>
+      <div class="mega-act-text">
+        <span class="mega-act-title">智慧互動鍵</span>
+        <span class="mega-act-sub">抽卡或揭曉本頁按鈕與答案，手機與投影同步</span>
+      </div>
+    </button>
+
+    <!-- 4 Individual Option Reveal Buttons -->
+    <div class="section-title">🎴 答案／動物對照</div>
+    <div class="question-context" id="question-context" hidden>
+      <div class="question-context-title" id="question-context-title"></div>
+      <div class="question-context-prompt" id="question-context-prompt"></div>
+      <div class="question-context-details" id="question-context-details"></div>
+      <div class="animal-choice-grid" id="animal-choice-grid" role="group" aria-label="選擇動物" hidden></div>
+      <div class="animal-assignment-status" id="animal-assignment-status" hidden></div>
+    </div>
+    <div class="opt-grid">
+      <button class="opt-btn opt-a" onclick="handleOptionReveal(0, 'A')">
+        <span class="opt-badge">A</span>
+        <span class="opt-label">選項 A</span>
+      </button>
+      <button class="opt-btn opt-b" onclick="handleOptionReveal(1, 'B')">
+        <span class="opt-badge">B</span>
+        <span class="opt-label">選項 B</span>
+      </button>
+      <button class="opt-btn opt-c" onclick="handleOptionReveal(2, 'C')">
+        <span class="opt-badge">C</span>
+        <span class="opt-label">選項 C</span>
+      </button>
+      <button class="opt-btn opt-d" onclick="handleOptionReveal(3, 'D')">
+        <span class="opt-badge">D</span>
+        <span class="opt-label">選項 D</span>
+      </button>
+    </div>
+
+
+    <!-- Virtual Laser Pointer -->
+    <div class="section-title">🔴 虛擬雷射筆觸控板</div>
+    <div class="laser-panel">
+      <div class="laser-trackpad" id="laser-trackpad">
+        <div class="laser-thumb-dot" id="laser-dot"></div>
+        <div class="laser-hint"><span>🔴</span> 在此區域滑動手指</div>
+        <div class="laser-subhint">投影螢幕將同步出現高亮度紅光雷射點</div>
+      </div>
+    </div>
+
+    <!-- Quick Scoreboard Adjustment -->
+    <div class="section-title">📊 隊伍步數微調 (目標 25 步)</div>
+    <div class="score-card">
+      <div class="score-row">
+        <div class="score-meta">
+          <span>🐿️</span>
+          <span>松鼠</span>
+        </div>
+        <div class="score-controls">
+          <button class="score-adj-btn" onclick="adjustScore('squirrel', -1)">-</button>
+          <span class="score-badge" id="score-squirrel">0</span>
+          <button class="score-adj-btn" onclick="adjustScore('squirrel', 1)">+</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-meta">
+          <span>🐸</span>
+          <span>青蛙</span>
+        </div>
+        <div class="score-controls">
+          <button class="score-adj-btn" onclick="adjustScore('frog', -1)">-</button>
+          <span class="score-badge" id="score-frog">0</span>
+          <button class="score-adj-btn" onclick="adjustScore('frog', 1)">+</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-meta">
+          <span>🐦‍⬛</span>
+          <span>烏鴉</span>
+        </div>
+        <div class="score-controls">
+          <button class="score-adj-btn" onclick="adjustScore('crow', -1)">-</button>
+          <span class="score-badge" id="score-crow">0</span>
+          <button class="score-adj-btn" onclick="adjustScore('crow', 1)">+</button>
+        </div>
+      </div>
+      <div class="score-row">
+        <div class="score-meta">
+          <span>🐴</span>
+          <span>白馬</span>
+        </div>
+        <div class="score-controls">
+          <button class="score-adj-btn" onclick="adjustScore('horse', -1)">-</button>
+          <span class="score-badge" id="score-horse">0</span>
+          <button class="score-adj-btn" onclick="adjustScore('horse', 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Slide Jump -->
+    <div class="section-title">🎯 快速跳頁</div>
+    <div class="jump-select-wrap">
+      <select class="jump-select" id="jump-select" onchange="handleJump(this.value)">
+        <option value="0">1. 封面</option>
+        <option value="1">2. 開場與自我介紹</option>
+        <option value="2">3. 小約定</option>
+        <option value="3">4. 故事開始 — 大家眼中的牠們</option>
+        <option value="4">5. 松鼠的本領</option>
+        <option value="5">6. 青蛙的本領</option>
+        <option value="6">7. 烏鴉的本領</option>
+        <option value="7">8. 白馬的本領</option>
+        <option value="8">9. 市集開張準備</option>
+        <option value="9">10. 大雨阻住市集路線</option>
+        <option value="10">11. 青蛙找到新方法</option>
+        <option value="11">12. 青蛙想說出口的話</option>
+        <option value="12">13. 找回市集布告</option>
+        <option value="13">14. 搬開木箱</option>
+        <option value="14">15. 市集開張，稱讚四起</option>
+        <option value="15">16. 青蛙、烏鴉的想法</option>
+        <option value="16">17. 稱讚裡的小小格子</option>
+        <option value="17">18. 遺失珍寶</option>
+        <option value="18">19. 旅程啟程 — 神祕的叢林</option>
+        <option value="19">20. 分組抽卡</option>
+        <option value="20">21. 遊戲規則與路線圖</option>
+        <option value="21">22. 活動一 第一關 — 高聳大樹</option>
+        <option value="22">23. 活動一 第二關 — 跳高比較</option>
+        <option value="23">24. 活動一 第三關 — 神秘泥地與馬蹄鐵</option>
+        <option value="24">25. 活動一 討論引導</option>
+        <option value="25">26. 活動一步數結算</option>
+        <option value="26">27. 課程一回顧與反思</option>
+        <option value="27">28. 動物特質卡</option>
+        <option value="28">29. 課程一 核心提問</option>
+        <option value="29">30. 活動二 機械城開始</option>
+        <option value="30">31. 活動二 第一關 — 期待的壓力</option>
+        <option value="31">32. 活動二 轉場 — 四面鏡子</option>
+        <option value="32">33. 活動二 轉場 — 挑戰室標語</option>
+        <option value="33">34. 活動二 轉場 — 挫折接踵而來</option>
+        <option value="34">35. 活動二 第二關 — 面對不足與挫折</option>
+        <option value="35">36. 活動二 轉場 — 動物肖像與標籤</option>
+        <option value="36">37. 活動二 第三關 — 面對標籤與認識自己</option>
+        <option value="37">38. 活動二 轉場 — 標籤消退與新大門</option>
+        <option value="38">39. 活動二 轉場 — 帶著自己的答案前進</option>
+        <option value="39">40. 活動二 轉場 — 最後一關的考驗</option>
+        <option value="40">41. 活動二 第四關 — 面對未來的挑戰</option>
+        <option value="41">42. 目前步數結算</option>
+        <option value="42">43. 故事結局 — 找回珍寶</option>
+        <option value="43">44. 動物們的體悟</option>
+        <option value="44">45. 課程二核心反思</option>
+        <option value="45">46. 認識自己的四把鑰匙</option>
+        <option value="46">47. 換你說說看</option>
+        <option value="47">48. 謝謝大家</option>
+      </select>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      current: 0,
+      totalSlides: 48,
+      scores: { squirrel: 0, frog: 0, crow: 0, horse: 0 },
+      questionContext: null
+    };
+
+    let evtSource = null;
+    let selectedAct2Animal = null;
+    const remoteClientId = (() => {
+      let id = sessionStorage.getItem('remoteClientId');
+      if (!id) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        sessionStorage.setItem('remoteClientId', id);
+      }
+      return id;
+    })();
+
+    function vibrate(ms = 25) {
+      if (window.navigator && window.navigator.vibrate) {
+        try { window.navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    // ── HTTP Command API ──
+    async function sendCommand(type, data = {}, shouldVibrate = true) {
+      if (shouldVibrate && type !== 'laser') {
+        vibrate(30);
+      }
+      try {
+        const res = await fetch('/api/command', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Remote-Client': remoteClientId
+          },
+          body: JSON.stringify({ type, data })
+        });
+        if (res.status === 403) {
+          showToast('尚未完成連線，請稍候重試');
+        }
+      } catch (err) {
+        console.error('Command failed:', err);
+      }
+    }
+
+    function handleNav(direction) {
+      sendCommand(direction);
+      if (direction === 'next') {
+        showToast('➡️ 下一頁');
+      } else {
+        showToast('⬅️ 上一頁');
+      }
+    }
+
+    function handleInteract() {
+      sendCommand('interact');
+      showToast('✨ 觸發互動鍵');
+    }
+
+    function handleOptionReveal(index, label) {
+      if (state.questionContext?.type === 'act2AnimalAnswers') {
+        if (!selectedAct2Animal) {
+          showToast('請先選擇動物');
+          return;
+        }
+        const animal = state.questionContext.animals.find(item => item.id === selectedAct2Animal);
+        sendCommand('assignAct2AnimalAnswer', {
+          questionId: state.questionContext.questionId,
+          animalId: selectedAct2Animal,
+          optionIndex: index
+        });
+        state.questionContext.assignments = {
+          ...state.questionContext.assignments,
+          [selectedAct2Animal]: index
+        };
+        selectedAct2Animal = null;
+        renderQuestionContext(state.questionContext);
+        showToast(`${animal?.name || '動物'} 已選擇答案 ${index + 1}`);
+        return;
+      }
+      if (state.questionContext?.type === 'slide32Emojis') {
+        const animal = state.questionContext.options[index]?.animal?.split('：')[0] || `動物 ${index + 1}`;
+        sendCommand('revealOption', { index });
+        showToast(`✨ 已點亮${animal}`);
+        return;
+      }
+      sendCommand('revealOption', { index });
+      showToast(`🎴 打開選項 ${label}`);
+    }
+
+    function selectAct2Animal(animalId) {
+      selectedAct2Animal = animalId;
+      renderQuestionContext(state.questionContext);
+    }
+
+
+    function handleJump(val) {
+      if (val === '') return;
+      const index = parseInt(val, 10);
+      sendCommand('goto', { index });
+      showToast(`🎯 跳至第 ${index + 1} 頁`);
+      document.getElementById('jump-select').value = '';
+    }
+
+    function adjustScore(animal, delta) {
+      sendCommand('adjustScore', { animal, delta });
+      state.scores[animal] = Math.max(0, (state.scores[animal] || 0) + delta);
+      updateScoresUI();
+      showToast(`${animal} 步數 ${delta > 0 ? '+' : ''}${delta}`);
+    }
+
+    function updateScoresUI() {
+      ['squirrel', 'frog', 'crow', 'horse'].forEach(a => {
+        const el = document.getElementById(`score-${a}`);
+        if (el) el.textContent = state.scores[a] || 0;
+      });
+    }
+
+    function updateSlideUI() {
+      const numEl = document.getElementById('slide-num');
+      if (numEl) {
+        numEl.textContent = `${state.current + 1} / ${state.totalSlides}`;
+      }
+    }
+
+    function renderQuestionContext(context) {
+      const panel = document.getElementById('question-context');
+      const titleEl = document.getElementById('question-context-title');
+      const promptEl = document.getElementById('question-context-prompt');
+      const detailsEl = document.getElementById('question-context-details');
+      const animalPicker = document.getElementById('animal-choice-grid');
+      const assignmentStatus = document.getElementById('animal-assignment-status');
+      const buttons = document.querySelectorAll('.opt-btn');
+      if (!panel || !titleEl || !promptEl || !detailsEl) return;
+
+      if (state.questionContext?.type !== context?.type || state.questionContext?.questionId !== context?.questionId) {
+        selectedAct2Animal = null;
+      }
+      state.questionContext = context || null;
+      if (!context || !Array.isArray(context.options) || context.options.length === 0) {
+        panel.hidden = true;
+        if (animalPicker) animalPicker.hidden = true;
+        if (assignmentStatus) assignmentStatus.hidden = true;
+        buttons.forEach((button, index) => {
+          button.hidden = false;
+          const badge = button.querySelector('.opt-badge');
+          const label = button.querySelector('.opt-label');
+          if (badge) badge.textContent = String.fromCharCode(65 + index);
+          if (label) label.textContent = `選項 ${String.fromCharCode(65 + index)}`;
+        });
+        return;
+      }
+
+      panel.hidden = false;
+      titleEl.textContent = context.title || '目前頁面';
+      promptEl.textContent = context.prompt || '';
+      detailsEl.textContent = context.type === 'introAnimals'
+        ? '點選下方動物逐一點亮，或按「智慧互動鍵」全部點亮。'
+        : context.type === 'treasureAnimals'
+          ? '先猜猜寶物的主人，再點選下方寶物揭曉。'
+          : context.type === 'slide32Emojis'
+            ? '點選 1–4 逐一點亮動物表情符號，或按「智慧互動鍵」全部點亮。'
+            : context.type === 'act2AnimalAnswers'
+              ? `選動物後按 1–4 配對；按互動鍵公布。${selectedAct2Animal ? `已選：${context.animals.find(item => item.id === selectedAct2Animal)?.name || ''}` : ''}`
+              : '按「智慧互動鍵」揭曉本頁全部答案，或點選下方選項逐一揭曉。';
+
+      const hasAnimalPicker = context.type === 'act2AnimalAnswers';
+      if (animalPicker) {
+        animalPicker.hidden = !hasAnimalPicker;
+        animalPicker.replaceChildren();
+        if (hasAnimalPicker) {
+          context.animals.forEach(animal => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'animal-choice-btn';
+            button.classList.toggle('selected', selectedAct2Animal === animal.id);
+            button.setAttribute('aria-pressed', String(selectedAct2Animal === animal.id));
+            const image = document.createElement('img');
+            image.src = animal.image;
+            image.alt = '';
+            const name = document.createElement('span');
+            name.textContent = `${animal.emoji} ${animal.name}`;
+            button.append(image, name);
+            button.addEventListener('click', () => selectAct2Animal(animal.id));
+            animalPicker.append(button);
+          });
+        }
+      }
+      if (assignmentStatus) {
+        assignmentStatus.hidden = !hasAnimalPicker;
+        if (hasAnimalPicker) {
+          const assignments = context.animals
+            .filter(animal => Number.isInteger(context.assignments[animal.id]))
+            .map(animal => `${animal.emoji}→${context.assignments[animal.id] + 1}`);
+          assignmentStatus.textContent = assignments.length
+            ? `已選擇：${assignments.join('、')}`
+            : '尚未為動物選擇答案';
+        }
+      }
+
+      buttons.forEach((button, index) => {
+        const option = context.options[index];
+        const badge = button.querySelector('.opt-badge');
+        const label = button.querySelector('.opt-label');
+        if (!option) {
+          button.hidden = true;
+          return;
+        }
+        button.hidden = false;
+        if (badge) badge.textContent = context.type === 'act2AnimalAnswers'
+          ? String(index + 1)
+          : option.label || String.fromCharCode(65 + index);
+        if (label) {
+          if (context.type === 'introAnimals') {
+            label.textContent = `${option.animal}｜${option.revealed ? '已點亮' : '尚未點亮'}`;
+          } else if (context.type === 'slide32Emojis') {
+            label.textContent = `${option.animal || `動物 ${index + 1}`}｜${option.revealed ? '已點亮' : '尚未點亮'}`;
+          } else if (context.type === 'treasureAnimals') {
+            label.textContent = option.revealed
+              ? `${option.clue}｜${option.animal}（已揭曉）`
+              : `${option.clue}｜點選揭曉`;
+          } else if (context.type === 'animalAnswers') {
+            label.textContent = option.revealed
+              ? `${option.animal}｜${option.answer} ${option.steps ? `（${option.steps}）` : ''}`
+              : `${option.animal}｜答案尚未揭曉`;
+          } else if (context.type === 'act2AnimalAnswers') {
+            label.textContent = '選此答案';
+          } else {
+            label.textContent = option.revealed
+              ? option.answer
+              : `${option.label || '選項'}｜答案尚未揭曉`;
+          }
+        }
+      });
+    }
+
+    // ── SSE Event Stream ──
+    function connectSSE() {
+      const badge = document.getElementById('status-badge');
+      const text = document.getElementById('status-text');
+
+      if (evtSource) {
+        evtSource.close();
+      }
+
+      evtSource = new EventSource(`/api/events?role=remote&client_id=${encodeURIComponent(remoteClientId)}`);
+
+      evtSource.onopen = () => {
+        if (badge) badge.classList.remove('disconnected');
+        if (text) text.textContent = '已連線大螢幕';
+      };
+
+      evtSource.onmessage = (e) => {
+        try {
+          const payload = JSON.parse(e.data);
+          const { type, data } = payload;
+
+          if (type === 'init') {
+            if (badge) badge.classList.remove('disconnected');
+            if (text) text.textContent = '已連線（可操控）';
+            if (data.current !== undefined) state.current = data.current;
+            if (data.totalSlides !== undefined) state.totalSlides = data.totalSlides;
+            if (data.scores) state.scores = { ...data.scores };
+            if (data.questionContext !== undefined) renderQuestionContext(data.questionContext);
+            updateSlideUI();
+            updateScoresUI();
+          } else if (type === 'syncState') {
+            if (data.current !== undefined) state.current = data.current;
+            if (data.totalSlides !== undefined) state.totalSlides = data.totalSlides;
+            if (data.scores) state.scores = { ...data.scores };
+            if (data.questionContext !== undefined) renderQuestionContext(data.questionContext);
+            updateSlideUI();
+            updateScoresUI();
+          } else if (type === 'slideChange') {
+            state.current = data.current;
+            if (data.totalSlides) state.totalSlides = data.totalSlides;
+            if (data.questionContext !== undefined) renderQuestionContext(data.questionContext);
+            updateSlideUI();
+          } else if (type === 'scoreUpdate') {
+            if (data.scores) {
+              state.scores = { ...data.scores };
+              updateScoresUI();
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      evtSource.onerror = () => {
+        if (badge) badge.classList.add('disconnected');
+        if (text) text.textContent = '連線中斷重試中...';
+      };
+    }
+
+    // ── Virtual Laser Pointer ──
+    const trackpad = document.getElementById('laser-trackpad');
+    const laserDot = document.getElementById('laser-dot');
+    let isTracking = false;
+    let lastLaserSend = 0;
+
+    function handleLaserMove(e) {
+      if (!isTracking) return;
+      const rect = trackpad.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      let x = (clientX - rect.left) / rect.width;
+      let y = (clientY - rect.top) / rect.height;
+
+      x = Math.max(0, Math.min(1, x));
+      y = Math.max(0, Math.min(1, y));
+
+      // Update phone dot position
+      laserDot.style.left = (x * 100) + '%';
+      laserDot.style.top = (y * 100) + '%';
+
+      // Throttle network message ~40fps
+      const now = Date.now();
+      if (now - lastLaserSend > 25) {
+        lastLaserSend = now;
+        sendCommand('laser', { active: true, x, y }, false);
+      }
+    }
+
+    function startLaser(e) {
+      e.preventDefault();
+      isTracking = true;
+      trackpad.classList.add('active');
+      handleLaserMove(e);
+    }
+
+    function stopLaser(e) {
+      if (!isTracking) return;
+      isTracking = false;
+      trackpad.classList.remove('active');
+      sendCommand('laser', { active: false }, false);
+    }
+
+    trackpad.addEventListener('touchstart', startLaser, { passive: false });
+    trackpad.addEventListener('touchmove', handleLaserMove, { passive: false });
+    trackpad.addEventListener('touchend', stopLaser);
+    trackpad.addEventListener('touchcancel', stopLaser);
+
+    trackpad.addEventListener('mousedown', startLaser);
+    window.addEventListener('mousemove', (e) => { if (isTracking) handleLaserMove(e); });
+    window.addEventListener('mouseup', stopLaser);
+
+    // Initial connection
+    connectSSE();
+  </script>
+</body>
+</html>
