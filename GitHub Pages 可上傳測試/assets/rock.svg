@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#a3a497"/>
+      <stop offset="0.38" stop-color="#74786e"/>
+      <stop offset="0.72" stop-color="#555b55"/>
+      <stop offset="1" stop-color="#343b36"/>
+    </linearGradient>
+    <linearGradient id="lightFacet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e0deca" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#a4a696" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="darkFacet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#343a35" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#202722" stop-opacity=".58"/>
+    </linearGradient>
+    <clipPath id="stoneShape">
+      <path d="M72 92 C126 36 182 38 240 57 L323 26 Q368 44 408 62 L500 19 L583 47 L681 29 L752 66 L846 48 Q927 50 952 118 L988 187 L963 236 L986 299 L925 345 L899 382 L811 391 L727 372 L647 414 L551 387 L466 418 L371 384 L284 405 L207 372 L128 390 L67 347 L82 291 L36 242 L65 187 L39 137 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M72 92 C126 36 182 38 240 57 L323 26 Q368 44 408 62 L500 19 L583 47 L681 29 L752 66 L846 48 Q927 50 952 118 L988 187 L963 236 L986 299 L925 345 L899 382 L811 391 L727 372 L647 414 L551 387 L466 418 L371 384 L284 405 L207 372 L128 390 L67 347 L82 291 L36 242 L65 187 L39 137 Z" fill="url(#stone)" stroke="#252c27" stroke-width="16" stroke-linejoin="round"/>
+  <g clip-path="url(#stoneShape)">
+    <path d="M20 155 L240 57 L323 26 L407 163 L265 260 L45 246 Z" fill="url(#lightFacet)"/>
+    <path d="M323 26 L500 19 L583 47 L551 184 L407 163 Z" fill="#c3c2b1" opacity=".16"/>
+    <path d="M500 19 L681 29 L752 66 L700 185 L551 184 Z" fill="url(#darkFacet)"/>
+    <path d="M752 66 L846 48 L1000 130 L963 236 L817 247 L700 185 Z" fill="#252d28" opacity=".28"/>
+    <path d="M45 246 L265 260 L371 384 L207 372 L67 347 Z" fill="#252d28" opacity=".2"/>
+    <path d="M265 260 L407 163 L551 184 L551 387 L466 418 L371 384 Z" fill="#a5a696" opacity=".12"/>
+    <path d="M551 184 L700 185 L817 247 L899 382 L811 391 L727 372 L647 414 L551 387 Z" fill="url(#darkFacet)"/>
+    <path d="M214 91 L276 123 L250 182 M438 89 L407 163 L465 219 M761 105 L700 185 L759 222 M142 285 L265 260 L307 325 M612 251 L551 184 L518 280 M824 285 L759 222 L796 332" fill="none" stroke="#242b26" stroke-opacity=".42" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M115 113 L208 77 M334 79 L386 91 M604 78 L666 63 M841 113 L903 145 M107 322 L168 350 M736 345 L808 369" fill="none" stroke="#d7d5c1" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>
